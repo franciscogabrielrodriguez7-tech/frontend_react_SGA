@@ -9,8 +9,14 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react'
+import { useState } from 'react'
+import { productos } from '../../data/productos'
+import { ProductoSelect } from '../../components/productos/ProductoSelect'
 
 export function CrearAlquiler() {
+const [busquedaCliente, setBusquedaCliente] = useState('')
+
+
   return (
     <Box maxW="1000px" mx="auto" p={{ base: 4, md: 8 }}>
       {/* Encabezado */}
@@ -35,7 +41,9 @@ export function CrearAlquiler() {
 
             <Input
               placeholder="Escribe el nombre del cliente..."
-            />
+              value={busquedaCliente}
+              onChange={(e) => setBusquedaCliente(e.target.value)}
+            />            
           </Box>
 
           {/* Vista previa del cliente seleccionado */}
@@ -46,8 +54,8 @@ export function CrearAlquiler() {
           >
             <Stack gap={1}>
               <Text fontWeight="bold">Cliente seleccionado</Text>
-              <Text>Juan Pérez</Text>
-              <Text color="gray.600">
+              <Text>{busquedaCliente}</Text>
+              <Text color="gray.400">
                 Teléfono: 300 123 4567
               </Text>
 
@@ -102,7 +110,7 @@ export function CrearAlquiler() {
               <Input
                 type="number"
                 min={1}
-                placeholder="Cantidad de días"
+                placeholder="Cantidad de semanas"
               />
             </Box>
           </SimpleGrid>
@@ -154,7 +162,8 @@ export function CrearAlquiler() {
                 <Text mb={2} fontWeight="medium">
                   Producto
                 </Text>
-                <Input placeholder="Seleccionar producto" />
+                
+                <ProductoSelect productos={productos} />
               </Box>
 
               <Box>
@@ -232,6 +241,7 @@ export function CrearAlquiler() {
 
               <Input
                 type="number"
+                min={1}
                 placeholder="Precio final"
               />
             </Box>
