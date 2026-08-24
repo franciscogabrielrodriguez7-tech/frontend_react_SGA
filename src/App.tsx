@@ -1,7 +1,8 @@
-import { CrearAlquiler } from './pages/CrearAlquiler/CrearAlquiler'
+import { CrearAlquiler } from "./pages/CrearAlquiler/CrearAlquiler";
+import { clientes } from "./data/Clientes";
 
 function App() {
-  return <CrearAlquiler />
+  return <CrearAlquiler clientes={clientes} />;
 }
 
-export default App
+export default App;
