@@ -8,105 +8,102 @@ import {
   SimpleGrid,
   Stack,
   Text,
-} from '@chakra-ui/react'
+} from "@chakra-ui/react";
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from "react";
 
-import { productos } from '../../data/productos'
-import { ProductoSelect } from '../../components/productos/ProductoSelect'
+import { productos } from "../../data/productos";
+import { ProductoSelect } from "../../components/productos/ProductoSelect";
 
-import type { DetalleProducto } from '../../interfaces/DetalleProducto'
-import type { PrecioFinal } from '../../interfaces/PrecioFinal'
-import type { Cliente } from '../../interfaces/Cliente'
+import type { DetalleProducto } from "../../interfaces/DetalleProducto";
+import type { PrecioFinal } from "../../interfaces/PrecioFinal";
+import type { Cliente } from "../../interfaces/Cliente";
 
 interface CrearAlquilerProps {
-  clientes: Cliente[]
+  clientes: Cliente[];
 }
 
-export function CrearAlquiler({
-  clientes,
-}: CrearAlquilerProps) {
-  const [detallesProducto, setDetallesProducto] =
-    useState<DetalleProducto[]>([
-      {
-        productoId: null,
-        cantidad: 1,
-      },
-    ])
+export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
+  const [detallesProducto, setDetallesProducto] = useState<DetalleProducto[]>([
+    {
+      productoId: null,
+      cantidad: 1,
+    },
+  ]);
+  // al clickear Enter envíe al siguiente campo
+  const tipoDocumentoRef = useRef<HTMLSelectElement>(null);
+  const nombresRef = useRef<HTMLInputElement>(null);
+  const apellidosRef = useRef<HTMLInputElement>(null);
+  const telefonoRef = useRef<HTMLInputElement>(null);
 
-  const [seLleva, setSeLleva] = useState<boolean>(false)
-  const [seRecoge, setSeRecoge] = useState<boolean>(false)
-  const [tiempoAlquiler, setTiempoAlquiler] = useState<number>(1)
+  const [seLleva, setSeLleva] = useState<boolean>(false);
+  const [seRecoge, setSeRecoge] = useState<boolean>(false);
+  const [tiempoAlquiler, setTiempoAlquiler] = useState<number>(1);
+  const [deposito, setDeposito] = useState<number>(0);
 
   const [precioFinal, setPrecioFinal] = useState<PrecioFinal>({
     valor: 0,
-    modificado: false,
-  })
-  //estados para cliente 
+  });
+  //estados para cliente
   const [clienteSeleccionado, setClienteSeleccionado] =
-    useState<Cliente | null>(null)
+    useState<Cliente | null>(null);
 
   const [datosCliente, setDatosCliente] = useState<Cliente>({
-    id_usuario: '',
-    tipo_documento: 'CC',
-    nombres_usuario: '',
-    apellidos_usuario: '',
-    telefono_usuario: '',
-  })
+    id_usuario: "",
+    tipo_documento: "CC",
+    nombres_usuario: "",
+    apellidos_usuario: "",
+    telefono_usuario: "",
+  });
   const buscarClientePorDocumento = (documento: string) => {
-  const clienteEncontrado = clientes.find(
-    (cliente) => cliente.id_usuario === documento,
-  )
+    const clienteEncontrado = clientes.find(
+      (cliente) => cliente.id_usuario === documento,
+    );
 
-  if (clienteEncontrado) {
-    setClienteSeleccionado(clienteEncontrado)
-    setDatosCliente(clienteEncontrado)
-    setEstadoCliente('encontrado')
-  } else {
-    setClienteSeleccionado(null)
-    setEstadoCliente('no-encontrado')
-    setDatosCliente((datosActuales) => ({
-      ...datosActuales,
-      id_usuario: documento,
-      nombres_usuario: '',
-      apellidos_usuario: '',
-      telefono_usuario: '',
-    }))
-  }
-}
-const [estadoCliente, setEstadoCliente] = useState<
-  'sin-verificar' | 'encontrado' | 'no-encontrado'
->('sin-verificar')
+    if (clienteEncontrado) {
+      setClienteSeleccionado(clienteEncontrado);
+      setDatosCliente(clienteEncontrado);
+      setEstadoCliente("encontrado");
+    } else {
+      setClienteSeleccionado(null);
+      setEstadoCliente("no-encontrado");
+      setDatosCliente((datosActuales) => ({
+        ...datosActuales,
+        id_usuario: documento,
+        nombres_usuario: "",
+        apellidos_usuario: "",
+        telefono_usuario: "",
+      }));
+    }
+  };
+  const [estadoCliente, setEstadoCliente] = useState<
+    "sin-verificar" | "encontrado" | "no-encontrado"
+  >("sin-verificar");
 
-  const costoEntrega = seLleva ? 15000 : 0
-  const costoRecogida = seRecoge ? 15000 : 0
+  const costoEntrega = seLleva ? 15000 : 0;
+  const costoRecogida = seRecoge ? 15000 : 0;
 
-  const totalProductos = detallesProducto.reduce(
-    (total, detalle) => {
-      const productoActual = productos.find(
-        (producto) => producto.id === detalle.productoId,
-      )
+  const totalProductos = detallesProducto.reduce((total, detalle) => {
+    const productoActual = productos.find(
+      (producto) => producto.id === detalle.productoId,
+    );
 
-      const precioConjunto = productoActual
-        ? productoActual.precioBase * detalle.cantidad
-        : 0
+    const precioConjunto = productoActual
+      ? productoActual.precioBase * detalle.cantidad
+      : 0;
 
-      return total + precioConjunto
-    },
-    0,
-  )
+    return total + precioConjunto;
+  }, 0);
 
   const precioCalculado =
-    totalProductos * tiempoAlquiler +
-    costoEntrega +
-    costoRecogida
+    totalProductos * tiempoAlquiler + costoEntrega + costoRecogida + deposito;
 
   // Agregar una fila de producto
   const agregarProducto = () => {
     if (detallesProducto.length >= productos.length) {
       return alert(
-        'No se pueden agregar más productos. Todos los productos ya han sido seleccionados.',
-      )
+        "No se pueden agregar más productos. Todos los productos ya han sido seleccionados.",
+      );
     }
 
     setDetallesProducto((detallesActuales) => [
@@ -115,171 +112,181 @@ const [estadoCliente, setEstadoCliente] = useState<
         productoId: null,
         cantidad: 1,
       },
-    ])
-  }
+    ]);
+  };
 
   // Eliminar una fila de producto
   const eliminarProducto = (indiceAEliminar: number) => {
     if (detallesProducto.length === 1) {
-      return alert(
-        'Debe haber al menos un producto en el alquiler.',
-      )
+      return alert("Debe haber al menos un producto en el alquiler.");
     }
 
     setDetallesProducto((detallesActuales) =>
-      detallesActuales.filter(
-        (_, indice) => indice !== indiceAEliminar,
-      ),
-    )
-  }
+      detallesActuales.filter((_, indice) => indice !== indiceAEliminar),
+    );
+  };
 
-  // Actualizar el precio final mientras no haya sido modificado manualmente
+  // Actualizar el precio final, modificado manualmente o no
   useEffect(() => {
-    if (!precioFinal.modificado) {
-      setPrecioFinal({
-        valor: precioCalculado,
-        modificado: false,
-      })
-    }
-  }, [precioCalculado, precioFinal.modificado])
+    setPrecioFinal({
+      valor: precioCalculado,
+    });
+  }, [precioCalculado]);
 
-return (
-  <Box maxW="1000px" mx="auto" p={{ base: 4, md: 8 }}>
-    {/* Encabezado */}
-    <Stack gap={2} mb={8}>
-      <Heading size="2xl">Crear alquiler</Heading>
-      <Text color="gray.600">
-        Registra la información necesaria para crear un nuevo alquiler.
-      </Text>
-    </Stack>
+  return (
+    <Box maxW="1000px" mx="auto" p={{ base: 4, md: 8 }}>
+      {/* Encabezado */}
+      <Stack gap={2} mb={8}>
+        <Heading size="2xl">Crear alquiler</Heading>
+        <Text color="gray.600">
+          Registra la información necesaria para crear un nuevo alquiler.
+        </Text>
+      </Stack>
 
-    {/* Cliente */}
-    <Box mb={8}>
-      <Heading size="lg" mb={4}>
-        Cliente
-      </Heading>
-    </Box>
+      {/* Cliente */}
+      <Box mb={8}>
+        <Heading size="lg" mb={4}>
+          Cliente
+        </Heading>
+      </Box>
 
       {/* Vista previa del cliente seleccionado */}
       {/* Datos del cliente */}
-<Box borderWidth="1px" borderRadius="md" p={4}>
-  <Stack gap={4}>
-    <Text fontWeight="bold">
-      Datos del cliente
-    </Text>
+      <Box borderWidth="1px" borderRadius="md" p={4}>
+        <Stack gap={4}>
+          <Text fontWeight="bold">Datos del cliente</Text>
 
-    <SimpleGrid
-      columns={{ base: 1, md: 2 }}
-      gap={4}
-    >
-      {/* Tipo de documento */}
-      <Box>
-        <Text mb={2} fontWeight="medium">
-          Tipo de documento
-        </Text>
+          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+            {/* Tipo de documento */}
+            <Box>
+              <Text mb={2} fontWeight="medium">
+                Tipo de documento
+              </Text>
 
-        <select
-          value={datosCliente.tipo_documento}
-          onChange={(e) =>
-            setDatosCliente((datosActuales) => ({
-              ...datosActuales,
-              tipo_documento: e.target.value as Cliente['tipo_documento'],
-            }))
-          }
-        >
-          <option value="CC">CC</option>
-          <option value="CE">CE</option>
-          <option value="NIT">NIT</option>
-          <option value="PPT">PPT</option>
-        </select>
+              <select
+                ref={tipoDocumentoRef}
+                value={datosCliente.tipo_documento}
+                onChange={(e) =>
+                  setDatosCliente((datosActuales) => ({
+                    ...datosActuales,
+                    tipo_documento: e.target.value as Cliente["tipo_documento"],
+                  }))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    nombresRef.current?.focus();
+                  }
+                }}
+              >
+                <option value="CC">CC</option>
+                <option value="CE">CE</option>
+                <option value="NIT">NIT</option>
+                <option value="PPT">PPT</option>
+              </select>
+            </Box>
+
+            {/* Número de documento */}
+            <Box>
+              <Text mb={2} fontWeight="medium">
+                Número de documento
+              </Text>
+
+              <Input
+                value={datosCliente.id_usuario}
+                onChange={(e) => {
+                  const documento = e.target.value;
+
+                  setDatosCliente({
+                    id_usuario: documento,
+                    tipo_documento: "CC",
+                    nombres_usuario: "",
+                    apellidos_usuario: "",
+                    telefono_usuario: "",
+                  });
+
+                  setClienteSeleccionado(null);
+                  setEstadoCliente("sin-verificar");
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    buscarClientePorDocumento(datosCliente.id_usuario);
+                  }
+                }}
+              />
+            </Box>
+
+            {/* Nombres */}
+            <Box>
+              <Text mb={2} fontWeight="medium">
+                Nombres
+              </Text>
+
+              <Input
+                ref={nombresRef}
+                value={datosCliente.nombres_usuario}
+                placeholder="Nombres del cliente"
+                onChange={(e) =>
+                  setDatosCliente((datosActuales) => ({
+                    ...datosActuales,
+                    nombres_usuario: e.target.value,
+                  }))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    apellidosRef.current?.focus();
+                  }
+                }}
+              />
+            </Box>
+
+            {/* Apellidos */}
+            <Box>
+              <Text mb={2} fontWeight="medium">
+                Apellidos
+              </Text>
+
+              <Input
+                ref={apellidosRef}
+                value={datosCliente.apellidos_usuario}
+                placeholder="Apellidos del cliente"
+                onChange={(e) =>
+                  setDatosCliente((datosActuales) => ({
+                    ...datosActuales,
+                    apellidos_usuario: e.target.value,
+                  }))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    telefonoRef.current?.focus();
+                  }
+                }}
+              />
+            </Box>
+
+            {/* Teléfono */}
+            <Box>
+              <Text mb={2} fontWeight="medium">
+                Teléfono
+              </Text>
+
+              <Input
+                ref={telefonoRef}
+                value={datosCliente.telefono_usuario}
+                placeholder="Teléfono del cliente"
+                onChange={(e) =>
+                  setDatosCliente((datosActuales) => ({
+                    ...datosActuales,
+                    telefono_usuario: e.target.value,
+                  }))
+                }
+              />
+            </Box>
+          </SimpleGrid>
+        </Stack>
       </Box>
-
-      {/* Número de documento */}
-      <Box>
-        <Text mb={2} fontWeight="medium">
-          Número de documento
-        </Text>
-
-        <Input
-          value={datosCliente.id_usuario}
-          onChange={(e) => {
-  const documento = e.target.value
-
-  setDatosCliente({
-    id_usuario: documento,
-    tipo_documento: 'CC',
-    nombres_usuario: '',
-    apellidos_usuario: '',
-    telefono_usuario: '',
-  })
-
-  setClienteSeleccionado(null)
-  setEstadoCliente('sin-verificar')
-}}
-onKeyDown={(e) => {
-  if (e.key === 'Enter') {
-    buscarClientePorDocumento(datosCliente.id_usuario)
-  }
-}}
-        />
-      </Box>
-
-      {/* Nombres */}
-      <Box>
-        <Text mb={2} fontWeight="medium">
-          Nombres
-        </Text>
-
-        <Input
-          value={datosCliente.nombres_usuario}
-          placeholder="Nombres del cliente"
-          onChange={(e) =>
-            setDatosCliente((datosActuales) => ({
-              ...datosActuales,
-              nombres_usuario: e.target.value,
-            }))
-          }
-        />
-      </Box>
-
-      {/* Apellidos */}
-      <Box>
-        <Text mb={2} fontWeight="medium">
-          Apellidos
-        </Text>
-
-        <Input
-          value={datosCliente.apellidos_usuario}
-          placeholder="Apellidos del cliente"
-          onChange={(e) =>
-            setDatosCliente((datosActuales) => ({
-              ...datosActuales,
-              apellidos_usuario: e.target.value,
-            }))
-          }
-        />
-      </Box>
-
-      {/* Teléfono */}
-      <Box>
-        <Text mb={2} fontWeight="medium">
-          Teléfono
-        </Text>
-
-        <Input
-          value={datosCliente.telefono_usuario}
-          placeholder="Teléfono del cliente"
-          onChange={(e) =>
-            setDatosCliente((datosActuales) => ({
-              ...datosActuales,
-              telefono_usuario: e.target.value,
-            }))
-          }
-        />
-      </Box>
-    </SimpleGrid>
-  </Stack>
-</Box>
 
       {/* Datos del alquiler */}
       <Box mb={8}>
@@ -325,6 +332,20 @@ onKeyDown={(e) => {
                   setTiempoAlquiler(parseInt(e.target.value) || 1)
                 }
               />
+
+              <Box>
+                <Text mb={2} fontWeight="medium">
+                  Depósito
+                </Text>
+
+                <Input
+                  type="number"
+                  min={0}
+                  value={deposito}
+                  onChange={(e) => setDeposito(Number(e.target.value))}
+                  placeholder="Valor del depósito"
+                />
+              </Box>
             </Box>
           </SimpleGrid>
         </Stack>
@@ -481,6 +502,11 @@ onKeyDown={(e) => {
             </HStack>
 
             <HStack justify="space-between">
+              <Text>Depósito</Text>
+              <Text>${deposito.toLocaleString("es-CO")}</Text>
+            </HStack>
+
+            <HStack justify="space-between">
               <Text fontWeight="bold">Precio calculado</Text>
               <Text fontWeight="bold">
                 ${precioCalculado.toLocaleString("es-CO")}
@@ -501,10 +527,9 @@ onKeyDown={(e) => {
                   const nuevoPrecio = Number(e.target.value);
                   setPrecioFinal({
                     valor: nuevoPrecio,
-                    modificado: true,
                   });
                 }}
-              ></Input>
+              />
             </Box>
           </Stack>
         </Box>
