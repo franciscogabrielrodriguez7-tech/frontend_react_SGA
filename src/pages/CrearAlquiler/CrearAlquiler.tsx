@@ -12,11 +12,59 @@ import {
 import { useState } from 'react'
 import { productos } from '../../data/productos'
 import { ProductoSelect } from '../../components/productos/ProductoSelect'
+import type { DetalleProducto } from '../../interfaces/DetalleProducto'
 
 export function CrearAlquiler() {
-const [busquedaCliente, setBusquedaCliente] = useState('')
+const [busquedaCliente, setBusquedaCliente] = useState<string>('')
+const [detallesProducto, setDetallesProducto] = useState<DetalleProducto[]>([
+  {
+    productoId: null,
+    cantidad: 1,
+  },
+])
+const [seLleva, setSeLleva] = useState<boolean>(false)
+const [seRecoge, setSeRecoge] = useState<boolean>(false)
+const [tiempoAlquiler, setTiempoAlquiler] = useState<number>(1)
 
+const costoEntrega = seLleva ? 15000 : 0
+const costoRecogida = seRecoge ? 15000 : 0
 
+const totalProductos = detallesProducto.reduce((total, detalle) => {
+  const productoActual = productos.find(
+    (producto) => producto.id === detalle.productoId
+  )
+
+  const precioConjunto = productoActual
+    ? productoActual.precioBase * detalle.cantidad
+    : 0
+
+  return total + precioConjunto
+}, 0)
+{/*agregar la fila del producto*/}
+const agregarProducto = () => {
+  if (detallesProducto.length >= productos.length) {
+    return alert('No se pueden agregar más productos. Todos los productos ya han sido seleccionados.')
+  }
+
+  setDetallesProducto((detallesActuales) => [
+    ...detallesActuales,
+    {
+      productoId: null,
+      cantidad: 1,
+    },
+  ])
+}
+const eliminarProducto = (indiceAEliminar: number) => {
+  if (detallesProducto.length === 1) 
+      {
+      return alert('Debe haber al menos un producto en el alquiler.')
+      }
+  setDetallesProducto((detallesActuales) =>
+    detallesActuales.filter(
+      (_, indice) => indice !== indiceAEliminar
+    )
+  )
+} 
   return (
     <Box maxW="1000px" mx="auto" p={{ base: 4, md: 8 }}>
       {/* Encabezado */}
@@ -111,6 +159,8 @@ const [busquedaCliente, setBusquedaCliente] = useState('')
                 type="number"
                 min={1}
                 placeholder="Cantidad de semanas"
+                value={tiempoAlquiler}
+                onChange={(e) => setTiempoAlquiler(parseInt(e.target.value) || 1)}
               />
             </Box>
           </SimpleGrid>
@@ -124,7 +174,12 @@ const [busquedaCliente, setBusquedaCliente] = useState('')
         </Heading>
 
         <HStack gap={8}>
-          <Checkbox.Root>
+          <Checkbox.Root 
+            checked={seLleva}
+            onCheckedChange={
+              (check) => setSeLleva(Boolean(check.checked))
+                            }
+          >
             <Checkbox.HiddenInput />
             <Checkbox.Control />
             <Checkbox.Label>
@@ -132,7 +187,12 @@ const [busquedaCliente, setBusquedaCliente] = useState('')
             </Checkbox.Label>
           </Checkbox.Root>
 
-          <Checkbox.Root>
+          <Checkbox.Root
+            checked={seRecoge}
+            onCheckedChange={
+              (check) => setSeRecoge(Boolean(check.checked))
+                            }
+          >
             <Checkbox.HiddenInput />
             <Checkbox.Control />
             <Checkbox.Label>
@@ -149,49 +209,100 @@ const [busquedaCliente, setBusquedaCliente] = useState('')
         </Heading>
 
         <Stack gap={4}>
-          <Box
-            borderWidth="1px"
-            borderRadius="md"
-            p={4}
-          >
-            <SimpleGrid
-              columns={{ base: 1, md: 3 }}
-              gap={4}
-            >
-              <Box>
-                <Text mb={2} fontWeight="medium">
-                  Producto
-                </Text>
-                
-                <ProductoSelect productos={productos} />
-              </Box>
+    {detallesProducto.map((detalle, indice) => {
+  const productoActual = productos.find(
+    (producto) => producto.id === detalle.productoId
+  )
 
-              <Box>
-                <Text mb={2} fontWeight="medium">
-                  Cantidad
-                </Text>
-                <Input
-                  type="number"
-                  min={1}
-                  placeholder="Cantidad"
-                />
-              </Box>
+  const precioConjunto = productoActual
+    ? productoActual.precioBase * detalle.cantidad
+    : 0
 
-              <Box>
-                <Text mb={2} fontWeight="medium">
-                  Precio conjunto
-                </Text>
-                <Input
-                  value="$0"
-                  readOnly
-                />
-              </Box>
-            </SimpleGrid>
-          </Box>
+  return (
+    <Box
+      key={indice}
+      borderWidth="1px"
+      borderRadius="md"
+      p={4}
+    >
+    <SimpleGrid
+      columns={{ base: 1, md: 3 }}
+      gap={4}
+    >
+      <Box>
+        <Text mb={2} fontWeight="medium">
+          Producto
+        </Text>
+
+        <ProductoSelect
+          productos={productos}
+          onProductoChange={(productoId) => {
+            setDetallesProducto((detallesActuales) =>
+              detallesActuales.map((detalleActual, indiceActual) =>
+                indiceActual === indice
+                  ? {
+                      ...detalleActual,
+                      productoId,
+                    }
+                  : detalleActual
+              )
+            )
+          }}
+        />
+      </Box>
+
+      <Box>
+        <Text mb={2} fontWeight="medium">
+          Cantidad
+        </Text>
+
+        <Input
+          type="number"
+          min={1}
+          value={detalle.cantidad}
+          onChange={(e) => {
+            const cantidad = Number(e.target.value)
+
+            setDetallesProducto((detallesActuales) =>
+              detallesActuales.map((detalleActual, indiceActual) =>
+                indiceActual === indice
+                  ? {
+                      ...detalleActual,
+                      cantidad,
+                    }
+                  : detalleActual
+              )
+            )
+          }}
+        />
+      </Box>
+
+      <Box>
+        <Text mb={2} fontWeight="medium">
+          Precio conjunto
+        </Text>
+
+        <Input
+          value={`$${precioConjunto.toLocaleString('es-CO')}`}
+          readOnly
+        />
+      </Box>
+      <Button
+        alignSelf="flex-start"
+        variant="outline"
+        onClick={() => eliminarProducto(indice)}
+      >
+        Eliminar producto
+      </Button>
+    </SimpleGrid>
+  </Box>
+)})}
 
           <Button
             alignSelf="flex-start"
             variant="outline"
+            onClick={agregarProducto}
+            // disabled={detallesProducto.length >= productos.length}
           >
             + Agregar producto
           </Button>
@@ -212,17 +323,17 @@ const [busquedaCliente, setBusquedaCliente] = useState('')
           <Stack gap={3}>
             <HStack justify="space-between">
               <Text>Productos</Text>
-              <Text>$0</Text>
+              <Text>${totalProductos.toLocaleString('es-CO')}</Text>
             </HStack>
 
             <HStack justify="space-between">
               <Text>Entrega</Text>
-              <Text>$0</Text>
+              <Text>${costoEntrega.toLocaleString('es-CO')}</Text>
             </HStack>
 
             <HStack justify="space-between">
               <Text>Recogida</Text>
-              <Text>$0</Text>
+              <Text>${costoRecogida.toLocaleString('es-CO')}</Text>
             </HStack>
 
             <HStack justify="space-between">
@@ -230,7 +341,7 @@ const [busquedaCliente, setBusquedaCliente] = useState('')
                 Precio calculado
               </Text>
               <Text fontWeight="bold">
-                $0
+                ${((totalProductos * tiempoAlquiler )+ costoEntrega + costoRecogida).toLocaleString('es-CO')}
               </Text>
             </HStack>
 
