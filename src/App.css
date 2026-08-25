@@ -1,11 +1,11 @@
 /* ============================================================================
    App.css — frontend_react_SGA (variante SIN Chakra UI)
-   Mobile-first · minimalista · orgánico. Misma paleta e identidad visual
-   que la variante Chakra (ver theme.ts de esa versión), llevada a CSS puro.
+   Mobile-first · minimalista · orgánico.
    ----------------------------------------------------------------------------
    ÍNDICE
    1. Variables (:root)
    2. Reset base
+   2b. Navegación superior (app-nav)
    3. Layout / página
    4. Tipografía y utilidades de texto
    5. Stack / HStack / Grid (equivalentes a los de Chakra)
@@ -24,8 +24,17 @@
   --color-primary: #2BE6E1;
   --color-primary-dark: #22B8B4;
   --color-primary-light: #AEE6E4;
+
+  /* Token del usuario: se conserva tal cual para uso libre (p. ej. sobre
+     fondos oscuros). No se usa para texto sobre --color-primary/-light. */
   --color-primary-contrast: #fdfdfd;
+
+  /* Texto legible sobre fondos claros de la familia --color-primary
+     (botones primarios, filtro activo, marca del nav, selección). */
+  --color-on-accent: #0B3B39;
+
   --color-primary-title: #1a5ab9;
+
   --color-danger: #E64C4C;
 
   --color-ink-50: #F5F8F8;
@@ -35,6 +44,8 @@
   --color-ink-500: #6B7885;
   --color-ink-700: #3D4A57;
   --color-ink-900: #16202B;
+
+  --color-bg-app: #bee7e6;
 
   --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -67,14 +78,14 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   color: var(--color-ink-900);
-  background-color: #bee7e6;
+  background-color: var(--color-bg-app);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
   background-color: var(--color-primary-light);
-  color: var(--color-primary-contrast);
+  color: var(--color-on-accent);
 }
 
 :focus-visible {
@@ -90,6 +101,65 @@ body {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ============================================================================
+   2b. NAVEGACIÓN SUPERIOR (switcher entre módulos de la app)
+   ============================================================================ */
+.app-nav {
+  border-bottom: 1px solid var(--color-ink-200);
+  background-color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.app-nav__inner {
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.app-nav__brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-on-accent);
+  background-color: var(--color-primary-light);
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-sm);
+}
+
+.app-nav__links {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.app-nav__link {
+  padding: 0.5rem 0.875rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-ink-500);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.app-nav__link:hover {
+  color: var(--color-ink-900);
+  background-color: var(--color-ink-50);
+}
+
+.app-nav__link.is-active {
+  color: var(--color-on-accent);
+  background-color: var(--color-primary-light);
 }
 
 /* ============================================================================
@@ -273,9 +343,15 @@ select {
   transform: scale(0.97);
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .btn-primary {
   background-color: var(--color-primary);
-  color: var(--color-primary-contrast);
+  color: var(--color-on-accent);
   box-shadow: 0 8px 20px rgba(43, 230, 225, 0.28);
 }
 

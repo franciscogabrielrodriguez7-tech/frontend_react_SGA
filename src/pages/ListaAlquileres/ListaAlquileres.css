@@ -1,0 +1,297 @@
+/* ============================================================================
+   ListaAlquileres.css
+   Reutiliza las variables globales definidas en App.css (--color-primary,
+   --color-ink-*, --radius-*, --shadow-*, etc.) y agrega solo lo específico
+   de este módulo: filtros, grid de tarjetas, badges de estado y modal.
+   ============================================================================ */
+
+:root {
+  --color-warning: #E6B92C;
+  --color-warning-bg: rgba(230, 185, 44, 0.16);
+  --color-warning-fg: #8A6A10;
+
+  --color-danger-bg: rgba(230, 76, 76, 0.12);
+  --color-danger-fg: #B23A3A;
+
+  --color-info-bg: rgba(44, 177, 230, 0.14);
+  --color-info-fg: #1E7DA8;
+
+  --color-success-bg: rgba(43, 230, 225, 0.16);
+  --color-success-fg: #146462;
+
+  --color-neutral-bg: var(--color-ink-100);
+  --color-neutral-fg: var(--color-ink-700);
+}
+
+/* ============================================================================
+   Filtros superiores
+   ============================================================================ */
+.la-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.la-filtro {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-ink-200);
+  border-radius: 999px;
+  background-color: white;
+  color: var(--color-ink-700);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.la-filtro:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.la-filtro.is-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-accent);
+}
+
+/* ============================================================================
+   Grid de tarjetas — mobile-first: 1 columna, se expande desde tablet
+   ============================================================================ */
+.la-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.la-vacio {
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.la-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  padding: 1rem;
+  background-color: white;
+  border: 1px solid var(--color-ink-200);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: box-shadow var(--transition-base), transform var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.la-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--color-primary-light);
+}
+
+.la-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.la-card__nombre {
+  font-weight: 700;
+  color: var(--color-ink-900);
+}
+
+.la-card__detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink-700);
+}
+
+.la-card__footer {
+  font-size: 0.8125rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--color-ink-100);
+}
+
+.text-danger {
+  color: var(--color-danger-fg);
+  font-weight: 600;
+}
+
+/* ============================================================================
+   Badges de estado
+   Cada estado tiene su propio color; "activo" con <= 2 días para vencer
+   usa el color de advertencia (badge--advertencia), sin teñir la tarjeta.
+   ============================================================================ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge--pendiente {
+  background-color: var(--color-info-bg);
+  color: var(--color-info-fg);
+}
+
+.badge--activo {
+  background-color: var(--color-success-bg);
+  color: var(--color-success-fg);
+}
+
+.badge--advertencia {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+}
+
+.badge--vencido {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+}
+
+.badge--recogido,
+.badge--cancelado {
+  background-color: var(--color-neutral-bg);
+  color: var(--color-neutral-fg);
+}
+
+/* ============================================================================
+   Modal de detalle / edición
+   ============================================================================ */
+.la-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(11, 18, 32, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 40;
+  animation: la-fade-in var(--transition-base);
+}
+
+.la-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 1.5rem;
+  animation: la-pop-in var(--transition-base);
+}
+
+.la-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.la-modal__cerrar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--color-ink-100);
+  color: var(--color-ink-700);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.la-modal__cerrar:hover {
+  background-color: var(--color-ink-200);
+  color: var(--color-ink-900);
+}
+
+.la-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.la-modal__fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.la-modal__fila .field-label {
+  margin: 0;
+}
+
+.la-modal__cambiar-estado {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-ink-100);
+}
+
+.la-modal__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-ink-100);
+}
+
+.btn-danger {
+  background-color: transparent;
+  color: var(--color-danger);
+  border: 1px solid transparent;
+}
+
+.btn-danger:hover {
+  background-color: var(--color-danger-bg);
+}
+
+@keyframes la-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes la-pop-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .la-modal-overlay,
+  .la-modal {
+    animation: none;
+  }
+}
+
+/* ============================================================================
+   Tablet / desktop
+   ============================================================================ */
+@media (min-width: 640px) {
+  .la-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .la-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

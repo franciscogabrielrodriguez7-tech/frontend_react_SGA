@@ -163,6 +163,7 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
 
       {/* Vista previa del cliente seleccionado */}
       {/* Datos del cliente */}
+      
       <div className="card mb-4">
         <div className="stack stack--gap-4">
           <p className="text-bold heading-lg">Datos del cliente</p>
@@ -298,7 +299,7 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
           </div>
         </div>
       </div>
-
+      
       {/* Datos del alquiler */}
       <div className="card mb-4">
         <h2 className="heading-lg mb-4">Datos del alquiler</h2>
