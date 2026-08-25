@@ -1,5 +1,4 @@
 import { forwardRef } from 'react'
-import { Input } from '@chakra-ui/react'
 
 interface InputMonedaProps {
   value: number
@@ -21,7 +20,8 @@ export const InputMoneda = forwardRef<
   InputMonedaProps
 >(({ value, onChange }, ref) => {
   return (
-    <Input
+    <input
+      className="input"
       ref={ref}
       type="text"
       inputMode="numeric"

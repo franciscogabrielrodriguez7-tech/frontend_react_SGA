@@ -1,3 +1,4 @@
+import "./App.css";
 import { CrearAlquiler } from "./pages/CrearAlquiler/CrearAlquiler";
 import { clientes } from "./data/Clientes";
 

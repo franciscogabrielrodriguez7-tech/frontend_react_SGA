@@ -1,15 +1,3 @@
-import {
-  Box,
-  Button,
-  Checkbox,
-  Heading,
-  HStack,
-  Input,
-  SimpleGrid,
-  Stack,
-  Text,
-} from "@chakra-ui/react";
-
 import { useEffect, useRef, useState } from "react";
 
 import { ProductoSelect } from "../../components/productos/ProductoSelect";
@@ -21,7 +9,7 @@ import type { DetalleProducto } from "../../interfaces/DetalleProducto";
 import type { PrecioFinal } from "../../interfaces/PrecioFinal";
 import type { Cliente } from "../../interfaces/Cliente";
 
-import { validarAlquiler } from '../../utils/validacionesAlquiler'
+import { validarAlquiler } from "../../utils/validacionesAlquiler";
 
 interface CrearAlquilerProps {
   clientes: Cliente[];
@@ -134,30 +122,30 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
       detallesActuales.filter((_, indice) => indice !== indiceAEliminar),
     );
   };
-// valida la creacion del alquiler
+  // valida la creacion del alquiler
   const crearAlquiler = () => {
-  const error = validarAlquiler({
-    cliente: datosCliente,
-    detallesProducto,
-    tiempoAlquiler,
-    deposito,
-  })
+    const error = validarAlquiler({
+      cliente: datosCliente,
+      detallesProducto,
+      tiempoAlquiler,
+      deposito,
+    });
 
-  if (error) {
-    return alert(error)
-  }
+    if (error) {
+      return alert(error);
+    }
 
-  console.log('Alquiler listo para crear:', {
-    cliente: datosCliente,
-    productos: detallesProducto,
-    tiempoAlquiler,
-    deposito,
-    seLleva,
-    seRecoge,
-    precioCalculado,
-    precioFinal: precioFinal.valor,
-  })
-}
+    console.log("Alquiler listo para crear:", {
+      cliente: datosCliente,
+      productos: detallesProducto,
+      tiempoAlquiler,
+      deposito,
+      seLleva,
+      seRecoge,
+      precioCalculado,
+      precioFinal: precioFinal.valor,
+    });
+  };
 
   // Actualizar el precio final, modificado manualmente o no
   useEffect(() => {
@@ -167,34 +155,22 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
   }, [precioCalculado]);
 
   return (
-    <Box maxW="1000px" mx="auto" p={{ base: 4, md: 8 }}>
+    <div className="page-container">
       {/* Encabezado */}
-      <Stack gap={2} mb={8}>
-        <Heading size="2xl">Crear alquiler</Heading>
-        <Text color="gray.600">
-          Registra la información necesaria para crear un nuevo alquiler.
-        </Text>
-      </Stack>
-
-      {/* Cliente */}
-      <Box mb={8}>
-        <Heading size="lg" mb={4}>
-          Cliente
-        </Heading>
-      </Box>
+      <div className="stack stack--gap-2 mb-8">
+        <h1 className="heading-2xl ">Crear alquiler</h1>
+      </div>
 
       {/* Vista previa del cliente seleccionado */}
       {/* Datos del cliente */}
-      <Box borderWidth="1px" borderRadius="md" p={4}>
-        <Stack gap={4}>
-          <Text fontWeight="bold">Datos del cliente</Text>
+      <div className="card mb-4">
+        <div className="stack stack--gap-4">
+          <p className="text-bold heading-lg">Datos del cliente</p>
 
-          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+          <div className="grid grid-cols-2">
             {/* Tipo de documento */}
-            <Box>
-              <Text mb={2} fontWeight="medium">
-                Tipo de documento
-              </Text>
+            <div className="field">
+              <p className="field-label">Tipo de documento</p>
 
               <select
                 ref={tipoDocumentoRef}
@@ -217,15 +193,14 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
                 <option value="NIT">NIT</option>
                 <option value="PPT">PPT</option>
               </select>
-            </Box>
+            </div>
 
             {/* Número de documento */}
-            <Box>
-              <Text mb={2} fontWeight="medium">
-                Número de documento
-              </Text>
+            <div className="field">
+              <p className="field-label">Número de documento</p>
 
-              <Input
+              <input
+                className="input"
                 value={datosCliente.id_usuario}
                 onChange={(e) => {
                   const documento = e.target.value;
@@ -247,15 +222,14 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
                   }
                 }}
               />
-            </Box>
+            </div>
 
             {/* Nombres */}
-            <Box>
-              <Text mb={2} fontWeight="medium">
-                Nombres
-              </Text>
+            <div className="field">
+              <p className="field-label">Nombres</p>
 
-              <Input
+              <input
+                className="input"
                 ref={nombresRef}
                 value={datosCliente.nombres_usuario}
                 placeholder="Nombres del cliente"
@@ -272,15 +246,14 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
                   }
                 }}
               />
-            </Box>
+            </div>
 
             {/* Apellidos */}
-            <Box>
-              <Text mb={2} fontWeight="medium">
-                Apellidos
-              </Text>
+            <div className="field">
+              <p className="field-label">Apellidos</p>
 
-              <Input
+              <input
+                className="input"
                 ref={apellidosRef}
                 value={datosCliente.apellidos_usuario}
                 placeholder="Apellidos del cliente"
@@ -297,15 +270,14 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
                   }
                 }}
               />
-            </Box>
+            </div>
 
             {/* Teléfono */}
-            <Box>
-              <Text mb={2} fontWeight="medium">
-                Teléfono
-              </Text>
+            <div className="field">
+              <p className="field-label">Teléfono</p>
 
-              <Input
+              <input
+                className="input"
                 ref={telefonoRef}
                 value={datosCliente.telefono_usuario}
                 placeholder="Teléfono del cliente"
@@ -322,40 +294,36 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
                   }
                 }}
               />
-            </Box>
-          </SimpleGrid>
-        </Stack>
-      </Box>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Datos del alquiler */}
-      <Box mb={8}>
-        <Heading size="lg" mb={4}>
-          Datos del alquiler
-        </Heading>
+      <div className="card mb-4">
+        <h2 className="heading-lg mb-4">Datos del alquiler</h2>
 
-        <Stack gap={4}>
-          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
-            <Box>
-              <Text mb={2} fontWeight="medium">
-                Dirección
-              </Text>
-              <Input 
+        <div className="stack stack--gap-4">
+          <div className="grid grid-cols-2">
+            <div className="field">
+              <p className="field-label">Dirección</p>
+              <input
+                className="input"
                 ref={direccionRef}
                 placeholder="Dirección donde se realizará el alquiler"
                 onKeyDown={(e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault()
-    barrioRef.current?.focus()
-  }
-}}
-                />
-            </Box>
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    barrioRef.current?.focus();
+                  }
+                }}
+              />
+            </div>
 
-            <Box>
-              <Text mb={2} fontWeight="medium">
-                Barrio
-              </Text>
-              <Input 
+            <div className="field">
+              <p className="field-label">Barrio</p>
+              <input
+                className="input"
                 ref={barrioRef}
                 placeholder="Barrio"
                 onKeyDown={(e) => {
@@ -365,96 +333,91 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
                   }
                 }}
               />
-            </Box>
-          </SimpleGrid>
+            </div>
+          </div>
 
-          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
-            <Box>
-              <Text mb={2} fontWeight="medium">
-                Fecha de inicio
-              </Text>
-              <Input type="date" 
-              ref={fechaInicioRef}
-onKeyDown={(e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault()
-    tiempoAlquilerRef.current?.focus()
-  }
-}}/>
-            </Box>
-
-            <Box>
-              <Text mb={2} fontWeight="medium">
-                Tiempo de alquiler(en semanas)
-              </Text>
-              <Input
-                ref={tiempoAlquilerRef}
-                type="number"
-                min={1}
-                placeholder="Cantidad de semanas"
-                onFocus={(e)=>(e.target.select())}
-                value={tiempoAlquiler}
-                onChange={(e) =>
-                  setTiempoAlquiler(parseInt(e.target.value))
-                }
-onKeyDown={(e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault()
-    depositoRef.current?.focus()
-  }
-}}
+          <div className="grid grid-cols-2">
+            <div className="field">
+              <p className="field-label">Fecha de inicio</p>
+              <input
+                className="input"
+                type="date"
+                ref={fechaInicioRef}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    tiempoAlquilerRef.current?.focus();
+                  }
+                }}
               />
+            </div>
 
-              <Box>
-                <Text mb={2} fontWeight="medium">
-                  Depósito
-                </Text>
-
-                <InputMoneda 
-                ref={depositoRef}
-                value={deposito}
-                onChange={setDeposito} 
+            <div>
+              <div className="field">
+                <p className="field-label">Tiempo de alquiler(en semanas)</p>
+                <input
+                  className="input"
+                  ref={tiempoAlquilerRef}
+                  type="number"
+                  min={1}
+                  placeholder="Cantidad de semanas"
+                  onFocus={(e) => e.target.select()}
+                  value={tiempoAlquiler}
+                  onChange={(e) => setTiempoAlquiler(parseInt(e.target.value))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      depositoRef.current?.focus();
+                    }
+                  }}
                 />
-              </Box>
-            </Box>
-          </SimpleGrid>
-        </Stack>
-      </Box>
+              </div>
 
+              <div className="field">
+                <p className="field-label">Depósito</p>
+
+                <InputMoneda
+                  ref={depositoRef}
+                  value={deposito}
+                  onChange={setDeposito}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       {/* Logística */}
-      <Box mb={8}>
-        <Heading size="lg" mb={4}>
-          Logística
-        </Heading>
+      <div className="mb-8">
+        <h2 className="heading-lg mb-4">Logística</h2>
 
-        <HStack gap={8}>
-          <Checkbox.Root
-            checked={seLleva}
-            onCheckedChange={(check) => setSeLleva(Boolean(check.checked))}
-          >
-            <Checkbox.HiddenInput />
-            <Checkbox.Control />
-            <Checkbox.Label>Se lleva</Checkbox.Label>
-          </Checkbox.Root>
+        <div className="hstack hstack--gap-8">
+          <label className="checkbox">
+            <input
+              className="checkbox-input"
+              type="checkbox"
+              checked={seLleva}
+              onChange={(e) => setSeLleva(e.target.checked)}
+            />
+            <span className="checkbox-label">Se lleva</span>
+          </label>
 
-          <Checkbox.Root
-            checked={seRecoge}
-            onCheckedChange={(check) => setSeRecoge(Boolean(check.checked))}
-          >
-            <Checkbox.HiddenInput />
-            <Checkbox.Control />
-            <Checkbox.Label>Se recoge</Checkbox.Label>
-          </Checkbox.Root>
-        </HStack>
-      </Box>
+          <label className="checkbox">
+            <input
+              className="checkbox-input"
+              type="checkbox"
+              checked={seRecoge}
+              onChange={(e) => setSeRecoge(e.target.checked)}
+            />
+            <span className="checkbox-label">Se recoge</span>
+          </label>
+        </div>
+      </div>
 
       {/* Productos */}
-      <Box mb={8}>
-        <Heading size="lg" mb={4}>
-          Productos
-        </Heading>
+      <div className="mb-8">
+        <h2 className="heading-lg mb-4">Productos</h2>
 
-        <Stack gap={4}>
+        <div className="stack stack--gap-4">
           {detallesProducto.map((detalle, indice) => {
             const productoActual = productos.find(
               (producto) => producto.id === detalle.productoId,
@@ -465,12 +428,10 @@ onKeyDown={(e) => {
               : 0;
 
             return (
-              <Box key={indice} borderWidth="1px" borderRadius="md" p={4}>
-                <SimpleGrid columns={{ base: 1, md: 3 }} gap={4}>
-                  <Box>
-                    <Text mb={2} fontWeight="medium">
-                      Producto
-                    </Text>
+              <div key={indice} className="card">
+                <div className="grid grid-cols-3 grid-align-start">
+                  <div className="field">
+                    <p className="field-label">Producto</p>
 
                     <ProductoSelect
                       productos={productos}
@@ -487,14 +448,13 @@ onKeyDown={(e) => {
                         );
                       }}
                     />
-                  </Box>
+                  </div>
 
-                  <Box>
-                    <Text mb={2} fontWeight="medium">
-                      Cantidad
-                    </Text>
+                  <div className="field">
+                    <p className="field-label">Cantidad</p>
 
-                    <Input
+                    <input
+                      className="input"
                       type="number"
                       min={1}
                       value={detalle.cantidad}
@@ -513,80 +473,75 @@ onKeyDown={(e) => {
                         );
                       }}
                     />
-                  </Box>
+                  </div>
 
-                  <Box>
-                    <Text mb={2} fontWeight="medium">
-                      Precio conjunto
-                    </Text>
+                  <div className="field">
+                    <p className="field-label">Precio conjunto</p>
 
-                    <Input
+                    <input
+                      className="input"
                       value={`$${precioConjunto.toLocaleString("es-CO")}`}
                       readOnly
                     />
-                  </Box>
-                  <Button
-                    alignSelf="flex-start"
-                    variant="outline"
-                    onClick={() => eliminarProducto(indice)}
-                  >
-                    Eliminar producto
-                  </Button>
-                </SimpleGrid>
-              </Box>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-align-start"
+                      onClick={() => eliminarProducto(indice)}
+                    >
+                      Eliminar producto
+                    </button>
+                  </div>
+                </div>
+              </div>
             );
           })}
-
-          <Button
-            alignSelf="flex-start"
-            variant="outline"
-            onClick={agregarProducto}
-            // disabled={detallesProducto.length >= productos.length}
-          >
-            + Agregar producto
-          </Button>
-        </Stack>
-      </Box>
+          <div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={agregarProducto}
+            >
+              + Agregar producto
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Resumen */}
-      <Box mb={8}>
-        <Heading size="lg" mb={4}>
-          Resumen del alquiler
-        </Heading>
+      <div className="mb-8">
+        <h2 className="heading-lg mb-4">Resumen del alquiler</h2>
 
-        <Box borderWidth="1px" borderRadius="md" p={5}>
-          <Stack gap={3}>
-            <HStack justify="space-between">
-              <Text>Productos</Text>
-              <Text>${totalProductos.toLocaleString("es-CO")}</Text>
-            </HStack>
+        <div className="card card--padded">
+          <div className="stack stack--gap-3">
+            <div className="row-between">
+              <span>Productos</span>
+              <span>${totalProductos.toLocaleString("es-CO")}</span>
+            </div>
 
-            <HStack justify="space-between">
-              <Text>Entrega</Text>
-              <Text>${costoEntrega.toLocaleString("es-CO")}</Text>
-            </HStack>
+            <div className="row-between">
+              <span>Entrega</span>
+              <span>${costoEntrega.toLocaleString("es-CO")}</span>
+            </div>
 
-            <HStack justify="space-between">
-              <Text>Recogida</Text>
-              <Text>${costoRecogida.toLocaleString("es-CO")}</Text>
-            </HStack>
+            <div className="row-between">
+              <span>Recogida</span>
+              <span>${costoRecogida.toLocaleString("es-CO")}</span>
+            </div>
 
-            <HStack justify="space-between">
-              <Text>Depósito</Text>
-              <Text>${deposito.toLocaleString("es-CO")}</Text>
-            </HStack>
+            <div className="row-between">
+              <span>Depósito</span>
+              <span>${deposito.toLocaleString("es-CO")}</span>
+            </div>
 
-            <HStack justify="space-between">
-              <Text fontWeight="bold">Precio calculado</Text>
-              <Text fontWeight="bold">
-                ${precioCalculado.toLocaleString("es-CO")}
-              </Text>
-            </HStack>
+            <div className="row-between text-bold">
+              <span>Precio calculado</span>
+              <span>${precioCalculado.toLocaleString("es-CO")}</span>
+            </div>
 
-            <Box pt={3}>
-              <Text mb={2} fontWeight="medium">
-                Precio final del alquiler
-              </Text>
+            <div className="pt-3">
+              <p className="field-label">Precio final del alquiler</p>
 
               <InputMoneda
                 value={precioFinal.valor}
@@ -596,21 +551,25 @@ onKeyDown={(e) => {
                   });
                 }}
               />
-            </Box>
-          </Stack>
-        </Box>
-      </Box>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Acciones */}
-      <HStack justify="flex-end" gap={3}>
-        <Button variant="outline">Cancelar</Button>
+      <div className="actions">
+        <button type="button" className="btn btn-outline">
+          Cancelar
+        </button>
 
-        <Button
+        <button
+          type="button"
+          className="btn btn-primary"
           onClick={crearAlquiler}
         >
           Crear alquiler
-        </Button>
-      </HStack>
-    </Box>
+        </button>
+      </div>
+    </div>
   );
 }
