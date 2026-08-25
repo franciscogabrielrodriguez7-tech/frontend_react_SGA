@@ -12,12 +12,16 @@ import {
 
 import { useEffect, useRef, useState } from "react";
 
-import { productos } from "../../data/productos";
 import { ProductoSelect } from "../../components/productos/ProductoSelect";
+import { InputMoneda } from "../../components/inputs/InputMoneda";
+
+import { productos } from "../../data/productos";
 
 import type { DetalleProducto } from "../../interfaces/DetalleProducto";
 import type { PrecioFinal } from "../../interfaces/PrecioFinal";
 import type { Cliente } from "../../interfaces/Cliente";
+
+import { validarAlquiler } from '../../utils/validacionesAlquiler'
 
 interface CrearAlquilerProps {
   clientes: Cliente[];
@@ -35,6 +39,11 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
   const nombresRef = useRef<HTMLInputElement>(null);
   const apellidosRef = useRef<HTMLInputElement>(null);
   const telefonoRef = useRef<HTMLInputElement>(null);
+  const direccionRef = useRef<HTMLInputElement>(null);
+  const barrioRef = useRef<HTMLInputElement>(null);
+  const fechaInicioRef = useRef<HTMLInputElement>(null);
+  const tiempoAlquilerRef = useRef<HTMLInputElement>(null);
+  const depositoRef = useRef<HTMLInputElement>(null);
 
   const [seLleva, setSeLleva] = useState<boolean>(false);
   const [seRecoge, setSeRecoge] = useState<boolean>(false);
@@ -125,6 +134,30 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
       detallesActuales.filter((_, indice) => indice !== indiceAEliminar),
     );
   };
+// valida la creacion del alquiler
+  const crearAlquiler = () => {
+  const error = validarAlquiler({
+    cliente: datosCliente,
+    detallesProducto,
+    tiempoAlquiler,
+    deposito,
+  })
+
+  if (error) {
+    return alert(error)
+  }
+
+  console.log('Alquiler listo para crear:', {
+    cliente: datosCliente,
+    productos: detallesProducto,
+    tiempoAlquiler,
+    deposito,
+    seLleva,
+    seRecoge,
+    precioCalculado,
+    precioFinal: precioFinal.valor,
+  })
+}
 
   // Actualizar el precio final, modificado manualmente o no
   useEffect(() => {
@@ -282,6 +315,12 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
                     telefono_usuario: e.target.value,
                   }))
                 }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    direccionRef.current?.focus();
+                  }
+                }}
               />
             </Box>
           </SimpleGrid>
@@ -300,14 +339,32 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
               <Text mb={2} fontWeight="medium">
                 Dirección
               </Text>
-              <Input placeholder="Dirección donde se realizará el alquiler" />
+              <Input 
+                ref={direccionRef}
+                placeholder="Dirección donde se realizará el alquiler"
+                onKeyDown={(e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    barrioRef.current?.focus()
+  }
+}}
+                />
             </Box>
 
             <Box>
               <Text mb={2} fontWeight="medium">
                 Barrio
               </Text>
-              <Input placeholder="Barrio" />
+              <Input 
+                ref={barrioRef}
+                placeholder="Barrio"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    fechaInicioRef.current?.focus();
+                  }
+                }}
+              />
             </Box>
           </SimpleGrid>
 
@@ -316,21 +373,36 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
               <Text mb={2} fontWeight="medium">
                 Fecha de inicio
               </Text>
-              <Input type="date" />
+              <Input type="date" 
+              ref={fechaInicioRef}
+onKeyDown={(e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    tiempoAlquilerRef.current?.focus()
+  }
+}}/>
             </Box>
 
             <Box>
               <Text mb={2} fontWeight="medium">
-                Tiempo de alquiler
+                Tiempo de alquiler(en semanas)
               </Text>
               <Input
+                ref={tiempoAlquilerRef}
                 type="number"
                 min={1}
                 placeholder="Cantidad de semanas"
+                onFocus={(e)=>(e.target.select())}
                 value={tiempoAlquiler}
                 onChange={(e) =>
-                  setTiempoAlquiler(parseInt(e.target.value) || 1)
+                  setTiempoAlquiler(parseInt(e.target.value))
                 }
+onKeyDown={(e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    depositoRef.current?.focus()
+  }
+}}
               />
 
               <Box>
@@ -338,12 +410,10 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
                   Depósito
                 </Text>
 
-                <Input
-                  type="number"
-                  min={0}
-                  value={deposito}
-                  onChange={(e) => setDeposito(Number(e.target.value))}
-                  placeholder="Valor del depósito"
+                <InputMoneda 
+                ref={depositoRef}
+                value={deposito}
+                onChange={setDeposito} 
                 />
               </Box>
             </Box>
@@ -518,13 +588,9 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
                 Precio final del alquiler
               </Text>
 
-              <Input
-                type="number"
-                min={1}
-                placeholder="Precio final"
+              <InputMoneda
                 value={precioFinal.valor}
-                onChange={(e) => {
-                  const nuevoPrecio = Number(e.target.value);
+                onChange={(nuevoPrecio) => {
                   setPrecioFinal({
                     valor: nuevoPrecio,
                   });
@@ -539,7 +605,11 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
       <HStack justify="flex-end" gap={3}>
         <Button variant="outline">Cancelar</Button>
 
-        <Button>Crear alquiler</Button>
+        <Button
+          onClick={crearAlquiler}
+        >
+          Crear alquiler
+        </Button>
       </HStack>
     </Box>
   );
