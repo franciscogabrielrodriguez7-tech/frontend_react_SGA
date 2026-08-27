@@ -8,6 +8,7 @@ import { productos } from "../../data/productos";
 import type { DetalleProducto } from "../../interfaces/DetalleProducto";
 import type { PrecioFinal } from "../../interfaces/PrecioFinal";
 import type { Cliente } from "../../interfaces/Cliente";
+import { DatosCliente } from "../../components/clientes/DatosCliente";
 
 import { validarAlquiler } from "../../utils/validacionesAlquiler";
 
@@ -23,15 +24,15 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
     },
   ]);
   // al clickear Enter envíe al siguiente campo
-  const tipoDocumentoRef = useRef<HTMLSelectElement>(null);
-  const nombresRef = useRef<HTMLInputElement>(null);
-  const apellidosRef = useRef<HTMLInputElement>(null);
-  const telefonoRef = useRef<HTMLInputElement>(null);
-  const direccionRef = useRef<HTMLInputElement>(null);
-  const barrioRef = useRef<HTMLInputElement>(null);
-  const fechaInicioRef = useRef<HTMLInputElement>(null);
-  const tiempoAlquilerRef = useRef<HTMLInputElement>(null);
-  const depositoRef = useRef<HTMLInputElement>(null);
+  const tipoDocumentoRef = useRef<HTMLSelectElement>(null!);
+  const nombresRef = useRef<HTMLInputElement>(null!);
+  const apellidosRef = useRef<HTMLInputElement>(null!);
+  const telefonoRef = useRef<HTMLInputElement>(null!);
+  const direccionRef = useRef<HTMLInputElement>(null!);
+  const barrioRef = useRef<HTMLInputElement>(null!);
+  const fechaInicioRef = useRef<HTMLInputElement>(null!);
+  const tiempoAlquilerRef = useRef<HTMLInputElement>(null!);
+  const depositoRef = useRef<HTMLInputElement>(null!);
 
   const [seLleva, setSeLleva] = useState<boolean>(false);
   const [seRecoge, setSeRecoge] = useState<boolean>(false);
@@ -42,8 +43,6 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
     valor: 0,
   });
   //estados para cliente
-  const [clienteSeleccionado, setClienteSeleccionado] =
-    useState<Cliente | null>(null);
 
   const [datosCliente, setDatosCliente] = useState<Cliente>({
     id_usuario: "",
@@ -58,11 +57,9 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
     );
 
     if (clienteEncontrado) {
-      setClienteSeleccionado(clienteEncontrado);
       setDatosCliente(clienteEncontrado);
       setEstadoCliente("encontrado");
     } else {
-      setClienteSeleccionado(null);
       setEstadoCliente("no-encontrado");
       setDatosCliente((datosActuales) => ({
         ...datosActuales,
@@ -164,141 +161,17 @@ export function CrearAlquiler({ clientes }: CrearAlquilerProps) {
       {/* Vista previa del cliente seleccionado */}
       {/* Datos del cliente */}
       
-      <div className="card mb-4">
-        <div className="stack stack--gap-4">
-          <p className="text-bold heading-lg">Datos del cliente</p>
-
-          <div className="grid grid-cols-2">
-            {/* Tipo de documento */}
-            <div className="field">
-              <p className="field-label">Tipo de documento</p>
-
-              <select
-                ref={tipoDocumentoRef}
-                value={datosCliente.tipo_documento}
-                onChange={(e) =>
-                  setDatosCliente((datosActuales) => ({
-                    ...datosActuales,
-                    tipo_documento: e.target.value as Cliente["tipo_documento"],
-                  }))
-                }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    nombresRef.current?.focus();
-                  }
-                }}
-              >
-                <option value="CC">CC</option>
-                <option value="CE">CE</option>
-                <option value="NIT">NIT</option>
-                <option value="PPT">PPT</option>
-              </select>
-            </div>
-
-            {/* Número de documento */}
-            <div className="field">
-              <p className="field-label">Número de documento</p>
-
-              <input
-                className="input"
-                value={datosCliente.id_usuario}
-                onChange={(e) => {
-                  const documento = e.target.value;
-
-                  setDatosCliente({
-                    id_usuario: documento,
-                    tipo_documento: "CC",
-                    nombres_usuario: "",
-                    apellidos_usuario: "",
-                    telefono_usuario: "",
-                  });
-
-                  setClienteSeleccionado(null);
-                  setEstadoCliente("sin-verificar");
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    buscarClientePorDocumento(datosCliente.id_usuario);
-                  }
-                }}
-              />
-            </div>
-
-            {/* Nombres */}
-            <div className="field">
-              <p className="field-label">Nombres</p>
-
-              <input
-                className="input"
-                ref={nombresRef}
-                value={datosCliente.nombres_usuario}
-                placeholder="Nombres del cliente"
-                onChange={(e) =>
-                  setDatosCliente((datosActuales) => ({
-                    ...datosActuales,
-                    nombres_usuario: e.target.value,
-                  }))
-                }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    apellidosRef.current?.focus();
-                  }
-                }}
-              />
-            </div>
-
-            {/* Apellidos */}
-            <div className="field">
-              <p className="field-label">Apellidos</p>
-
-              <input
-                className="input"
-                ref={apellidosRef}
-                value={datosCliente.apellidos_usuario}
-                placeholder="Apellidos del cliente"
-                onChange={(e) =>
-                  setDatosCliente((datosActuales) => ({
-                    ...datosActuales,
-                    apellidos_usuario: e.target.value,
-                  }))
-                }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    telefonoRef.current?.focus();
-                  }
-                }}
-              />
-            </div>
-
-            {/* Teléfono */}
-            <div className="field">
-              <p className="field-label">Teléfono</p>
-
-              <input
-                className="input"
-                ref={telefonoRef}
-                value={datosCliente.telefono_usuario}
-                placeholder="Teléfono del cliente"
-                onChange={(e) =>
-                  setDatosCliente((datosActuales) => ({
-                    ...datosActuales,
-                    telefono_usuario: e.target.value,
-                  }))
-                }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    direccionRef.current?.focus();
-                  }
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      <DatosCliente
+  datosCliente={datosCliente}
+  setDatosCliente={setDatosCliente}
+  tipoDocumentoRef={tipoDocumentoRef}
+  nombresRef={nombresRef}
+  apellidosRef={apellidosRef}
+  telefonoRef={telefonoRef}
+  direccionRef={direccionRef}
+  buscarClientePorDocumento={buscarClientePorDocumento}
+  setEstadoCliente={setEstadoCliente}
+/>
       
       {/* Datos del alquiler */}
       <div className="card mb-4">
